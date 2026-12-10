@@ -1,0 +1,61 @@
+---
+const { posts } = Astro.props;
+
+type Post = {
+  id: string;
+  data: { title: string; pubDate: Date; tags: string[] };
+};
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const stamp = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+const years = new Map<number, Map<string, Post[]>>();
+for (const post of posts as Post[]) {
+  const date = post.data.pubDate;
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1);
+  if (!years.has(year)) years.set(year, new Map());
+  const months = years.get(year)!;
+  if (!months.has(month)) months.set(month, []);
+  months.get(month)!.push(post);
+}
+
+const tree = [...years.entries()]
+  .sort((a, b) => b[0] - a[0])
+  .map(([year, months]) => ({
+    year,
+    count: [...months.values()].reduce((total, list) => total + list.length, 0),
+    months: [...months.entries()].sort((a, b) => b[0].localeCompare(a[0])),
+  }));
+---
+
+<div class="tree">
+  {
+    tree.map((branch) => (
+      <div class="tree__year">
+        <p class="tree__dir tree__dir--year">
+          <span>{branch.year}/</span>
+          <span>{branch.count} 篇</span>
+        </p>
+        {branch.months.map(([month, list]) => (
+          <div class="tree__month">
+            <p class="tree__dir">
+              <span>{month}/</span>
+            </p>
+            <ul class="tree__files">
+              {list.map((post) => (
+                <li class="tree__file">
+                  <a href={`/posts/${post.id}`}>{post.data.title}</a>
+                  <time datetime={stamp(post.data.pubDate)}>
+                    {stamp(post.data.pubDate)}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>

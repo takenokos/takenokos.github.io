@@ -5,6 +5,7 @@ import {
   DropdownMenuItem,
 } from "./ui/Dropdown.tsx";
 import { signOut } from "auth-astro/client";
+
 export default function HeaderUserDropdown({
   username,
 }: {
@@ -19,16 +20,15 @@ export default function HeaderUserDropdown({
         console.log(val);
     }
   };
+
   return (
     <Dropdown>
-      <DropdownTrigger>Welcome {username}</DropdownTrigger>
+      <DropdownTrigger class="text-sm text-ink-2 hover:text-ink">
+        {username}
+      </DropdownTrigger>
       <DropdownMenu>
-        <DropdownMenuItem
-          class="text-red-500 bg-red-500/40 hover:bg-red-500/30"
-          value="logout"
-          onSelect={handleSelect}
-        >
-          Logout
+        <DropdownMenuItem value="logout" onSelect={handleSelect}>
+          退出登录
         </DropdownMenuItem>
       </DropdownMenu>
     </Dropdown>

@@ -1,9 +1,0 @@
----
-import DefaultLayout from "@layouts/DefaultLayout.astro";
-import ProductDetail from "@components/preact/ProductDetail";
-const { slug } = Astro.params;
----
-
-<DefaultLayout pageTitle="Product Detail">
-  <ProductDetail slug={slug} client:load />
-</DefaultLayout>

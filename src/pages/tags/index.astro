@@ -1,12 +1,4 @@
 ---
-import { getCollection } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import TagList from "../../components/TagList.astro";
-const allPosts = await getCollection("blog");
-const tags = [...new Set(allPosts.map((post: any) => post.data.tags).flat())];
-const pageTitle = "Tag Index";
+// 标签索引与 /blog 左栏的筛选重复，索引页已撤；旧地址带回文章列表。
+return Astro.redirect("/blog", 301);
 ---
-
-<BaseLayout pageTitle={pageTitle}>
-  <TagList tags={tags} />
-</BaseLayout>

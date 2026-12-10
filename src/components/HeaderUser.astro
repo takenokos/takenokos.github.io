@@ -4,17 +4,10 @@ import { getSession } from "auth-astro/server";
 const session = await getSession(Astro.request);
 ---
 
-<div>
-  {
-    session ? (
-      <HeaderUserDropdown client:visible username={session?.user?.name} />
-    ) : (
-      <a
-        href="/login"
-        class="cursor-pointer font-semibold hover:text-indigo-500"
-      >
-        Login
-      </a>
-    )
-  }
-</div>
+{
+  session ? (
+    <HeaderUserDropdown client:visible username={session?.user?.name} />
+  ) : (
+    <a href="/login">登录</a>
+  )
+}

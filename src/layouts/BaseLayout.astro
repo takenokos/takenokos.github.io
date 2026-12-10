@@ -2,52 +2,77 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/global.css";
-const { pageTitle, pageDescription } = Astro.props;
+const { pageTitle, pageDescription, lang = "zh-Hans", subscribe = true } =
+  Astro.props;
 const canonicalUrl = Astro.url.toString();
+const description =
+  pageDescription || "takenokos 的随笔存档。中文为主，偶尔写英文和日文。";
 ---
 
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={pageDescription || "takenokos blog"} />
-    <meta name="robots" content="takenokos, blog, test" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={pageDescription} />
+    <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content="/og-image.jpg" />
     <link rel="canonical" href={canonicalUrl} />
-    <script is:inline type="application/ld+json">
-      {
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "name": "takenokos blog",
-        "url": "{canonicalUrl}",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "{canonicalUrl}/search?q={search_term_string}",
-          "query-input": "required name=search_term_string"
-        }
-      }
-    </script>
+        name: "takenokos",
+        url: canonicalUrl,
+      })}
+    />
     <title>{pageTitle}</title>
-    <script>
-      import { useLoading } from "@/components/preact/ui/LoadingProgressBar";
-      const { setIsLoading, removeIsLoading } = useLoading(true);
-      window.addEventListener("load", () => {
-        // 仅运行一次。
-        console.log("load");
-        setIsLoading(false);
-        removeIsLoading();
-      });
+    <script is:inline>
+      // 读一次主题偏好，避免首屏闪烁：显式选择优先，否则跟随系统。
+      (() => {
+        const stored = localStorage?.getItem("theme");
+        const root = document.documentElement;
+        if (stored === "dark") root.classList.add("dark");
+        else if (stored === "light") root.classList.add("light");
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches)
+          root.classList.add("dark");
+      })();
     </script>
   </head>
   <body>
+    <style is:global>
+      html,
+      body {
+        overflow-x: clip;
+      }
+    </style>
+    <a class="skip" href="#main">跳到正文</a>
     <Header />
     <slot />
-    <Footer />
+    <Footer subscribe={subscribe} />
+    <script is:inline>
+      window.hallmarkSlots = (m) => {
+        for (const [k, v] of Object.entries(m)) {
+          const s = document.querySelector(`[data-slot="${k}"]`);
+          if (!s) continue;
+          const im = new Image();
+          im.src = typeof v === "string" ? v : v.src;
+          im.alt = (typeof v === "object" && v.alt) || s.dataset.alt || "";
+          s.querySelectorAll(":scope > img").forEach((o) => o.remove());
+          s.prepend(im);
+        }
+      };
+      document.querySelectorAll("[data-slot] img").forEach((i) => {
+        if (i.complete && !i.naturalWidth) i.remove();
+        else i.addEventListener("error", () => i.remove(), { once: true });
+      });
+    </script>
   </body>
 </html>

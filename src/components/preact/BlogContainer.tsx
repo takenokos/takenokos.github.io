@@ -1,122 +1,190 @@
 import { useEffect, useState } from "preact/hooks";
 import type { CollectionEntry } from "astro:content";
-import { gsap } from 'gsap'
-import { ScrollTrigger } from "gsap/src/ScrollTrigger";
-import TagFilter from './TagFilter'
+import TagFilter from "./TagFilter";
 import YearMonthMinimap from "./YearMonthMinimap";
+import { monthNameOfKey } from "@/utils/monthName";
 
 export type GroupedPosts = {
   [year: string]: {
     [key: string]: CollectionEntry<"blog">[];
   };
 };
-gsap.registerPlugin(ScrollTrigger)
+
 interface BlogContainerProps {
-  allPosts: CollectionEntry<'blog'>[]
+  allPosts: CollectionEntry<"blog">[];
 }
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const stamp = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
 export default function BlogContainer({ allPosts }: BlogContainerProps) {
-  const groupPostsByYearMonth = (posts: CollectionEntry<"blog">[]): GroupedPosts => {
+  const groupPostsByYearMonth = (
+    posts: CollectionEntry<"blog">[],
+  ): GroupedPosts => {
     const grouped: GroupedPosts = {};
-    posts.sort(
-      (a, b) =>
-        new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
-    );
-    posts.forEach((post) => {
-      const date = new Date(post.data.pubDate);
-      const year = date.getFullYear().toString();
-      const month = date.toLocaleString("default", { month: "long" });
-      const key = `blog-${year}-${month}`;
-      if (!grouped[year]) grouped[year] = {};
-      if (!grouped[year][key]) grouped[year][key] = [];
-      grouped[year][key].push(post);
-    });
+    [...posts]
+      .sort(
+        (a, b) =>
+          new Date(b.data.pubDate).getTime() -
+          new Date(a.data.pubDate).getTime(),
+      )
+      .forEach((post) => {
+        const date = new Date(post.data.pubDate);
+        const year = date.getFullYear().toString();
+        const key = `blog-${year}-${pad(date.getMonth() + 1)}`;
+        if (!grouped[year]) grouped[year] = {};
+        if (!grouped[year][key]) grouped[year][key] = [];
+        grouped[year][key].push(post);
+      });
     return grouped;
-  }
+  };
 
   const groupedPosts: GroupedPosts = groupPostsByYearMonth(allPosts);
   const allTags: string[] = [
     ...new Set(allPosts.flatMap((post) => post.data.tags || [])),
   ];
   const [selectedTags, setSelectTags] = useState<string[]>([]);
+  const [locale, setLocale] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    gsap.from("section h2,section h3,section ul li", {
-      opacity: 0,
-      y: 20,
-      duration: 0.5,
-      stagger: 0.2,
-      scrollTrigger: {
-        trigger: "main",
-        start: "top 80%",
-      },
-    });
-  }, [])
+    setLocale(navigator.languages?.[0] || navigator.language);
+  }, []);
+
+  const visibleCount = Object.values(groupedPosts).reduce(
+    (total, months) =>
+      total +
+      Object.values(months).reduce(
+        (sum, list) =>
+          sum +
+          list.filter(
+            (post) =>
+              selectedTags.length === 0 ||
+              selectedTags.every((tag) => post.data.tags?.includes(tag)),
+          ).length,
+        0,
+      ),
+    0,
+  );
+
+  // 多选是「同时带这些标签」，与空状态的文案一致
+  const matches = (post: CollectionEntry<"blog">) =>
+    selectedTags.length === 0 ||
+    selectedTags.every((tag) => post.data.tags?.includes(tag));
+
+  // 只保留筛选后还有文章的年份和月份，避免空分组留在页面上
+  const filteredPosts: GroupedPosts = {};
+  for (const year of Object.keys(groupedPosts)) {
+    for (const key of Object.keys(groupedPosts[year])) {
+      const list = groupedPosts[year][key].filter(matches);
+      if (list.length === 0) continue;
+      filteredPosts[year] ??= {};
+      filteredPosts[year][key] = list;
+    }
+  }
+  const filteredYears = Object.keys(filteredPosts).sort(
+    (a, b) => Number(b) - Number(a),
+  );
 
   return (
-    <div class="flex flex-col md:flex-row items-start">
-      <aside
-        class="w-full md:w-1/4 bg-slate-100/70 dark:bg-slate-800/70 p-4 rounded-lg shadow-mdmb-8 md:mb-0 md:mr-8 md:sticky md:top-36 md:self-start"
-      >
-        <h2 class="text-2xl font-semibold mb-4">Blog</h2>
-        <h3 class="text-xl font-medium mb-2">Filter by Tags:</h3>
-        <TagFilter
-          tags={allTags}
-          onFilterChange={(tags: string[]) => {
-            setSelectTags(tags);
-          }}
-        />
+    <>
+      <header class="page-head">
+        <h1 class="page-head__title">文章</h1>
+        <p class="page-head__count mono" aria-live="polite">
+          {selectedTags.length === 0
+            ? `${allPosts.length} 篇`
+            : `${visibleCount} / ${allPosts.length} 篇`}
+        </p>
+      </header>
 
-        <h3 class="text-xl font-medium mb-2 mt-6">Overview</h3>
-        <YearMonthMinimap groupedPosts={groupedPosts} />
-      </aside>
+      <div class="blog">
+        <aside class="blog__side">
+          <section class="blog__panel" aria-label="按标签筛选">
+            <p class="blog__panel-title">按标签筛选</p>
+            <TagFilter
+              tags={allTags}
+              selected={selectedTags}
+              onChange={(tags: string[]) => setSelectTags(tags)}
+            />
+          </section>
+          <section class="blog__panel" aria-label="年月">
+            <p class="blog__panel-title">年月</p>
+            <YearMonthMinimap
+              groupedPosts={filteredPosts}
+              locale={locale}
+            />
+          </section>
+        </aside>
 
-      <section class="w-full">
-        {
-          Object.keys(groupedPosts)
-            .sort((a: string, b: string) => Number(b) - Number(a))
-            .map((year: string) => (
-              <div id={`year-${year}`} class="mb-12">
-                <h2 class="text-2xl font-bold mb-6">{year}</h2>
-                {Object.keys(groupedPosts[year])
+        <section class="blog__list">
+          {selectedTags.length > 0 && (
+            <p class="blog__status mono">
+              <span>筛选中：{selectedTags.join("、")}</span>
+              <button
+                type="button"
+                class="link blog__reset"
+                onClick={() => setSelectTags([])}
+              >
+                清除筛选
+              </button>
+            </p>
+          )}
+          {visibleCount === 0 ? (
+            <p class="blog__empty">
+              没有同时带这些标签的文章。
+              <button
+                type="button"
+                class="link blog__reset"
+                onClick={() => setSelectTags([])}
+              >
+                清除筛选
+              </button>
+            </p>
+          ) : (
+            filteredYears.map((year: string) => (
+              <div id={`year-${year}`} class="blog__year">
+                <h2 class="blog__year-title">{year}</h2>
+                {Object.keys(filteredPosts[year])
                   .sort()
                   .map((key: string) => (
-                    <div id={key} class="mb-8">
-                      <h3 class="text-xl font-medium mb-4">
-                        {key.split("-")[2]} {year}
+                    <div id={key} class="blog__month">
+                      <h3 class="blog__month-title">
+                        {monthNameOfKey(key, locale)} {year}
                       </h3>
-                      <ul class="space-y-4">
-                        {groupedPosts[year][key]
-                          .filter(
-                            (post: CollectionEntry<"blog">) =>
-                              selectedTags.length === 0 ||
-                              selectedTags.some((tag) =>
-                                post.data.tags?.includes(tag),
-                              ),
-                          )
-                          .map((post: CollectionEntry<"blog">) => (
-                            <li class="bg-slate-50/70 dark:bg-slate-700/70 p-6 rounded-lg shadow-md">
-                              <div class="flex justify-between">
-                                <a href={`/posts/${post.id}`} class="hover:underline">
-                                  {post.data.title}
-                                </a>
-                                <sup>{post.data.pubDate.toLocaleDateString()}</sup>
-                              </div>
-                              <div class="mt-2 flex flex-wrap gap-2">
+                      <ul class="post-rows">
+                        {filteredPosts[year][key].map(
+                          (post: CollectionEntry<"blog">) => (
+                            <li key={post.id} class="post-row">
+                              <a
+                                class="post-row__title"
+                                href={`/posts/${post.id}`}
+                              >
+                                {post.data.title}
+                              </a>
+                              <time
+                                class="post-row__date"
+                                datetime={stamp(new Date(post.data.pubDate))}
+                              >
+                                {stamp(new Date(post.data.pubDate))}
+                              </time>
+                              <ul class="post-row__tags">
                                 {post.data.tags?.map((tag: string) => (
-                                  <span class="text-sm bg-indigo-500 px-2 py-1 rounded">
-                                    {tag}
-                                  </span>
+                                  <li key={tag}>
+                                    <a href={`/tags/${tag}`}>{tag}</a>
+                                  </li>
                                 ))}
-                              </div>
+                              </ul>
                             </li>
-                          ))}
+                          ),
+                        )}
                       </ul>
                     </div>
                   ))}
               </div>
             ))
-        }
-      </section>
-    </div>
-  )
+          )}
+        </section>
+      </div>
+    </>
+  );
 }

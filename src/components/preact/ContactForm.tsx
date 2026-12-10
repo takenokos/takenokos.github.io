@@ -1,6 +1,4 @@
-
-import { useState, useEffect } from 'preact/hooks';
-import { gsap } from 'gsap';  // GSAP for animations
+import { useState } from "preact/hooks";
 
 interface FormData {
   name: string;
@@ -21,140 +19,133 @@ interface ApiResponse {
 
 export default function ContactForm() {
   const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    message: '',
+    name: "",
+    email: "",
+    message: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [submitMessage, setSubmitMessage] = useState<string>('');
+  const [state, setState] = useState<"idle" | "error" | "success">("idle");
+  const [submitMessage, setSubmitMessage] = useState<string>("");
 
-  // Handle input changes
   const handleChange = (e: Event) => {
     const target = e.target as HTMLInputElement | HTMLTextAreaElement;
     const { name, value } = target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name as keyof FormErrors]) {
-      setErrors((prev) => ({ ...prev, [name as keyof FormErrors]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
-  // Validate form data
   const validate = (): boolean => {
-    let formErrors: FormErrors = {};
-    if (!formData.name.trim()) formErrors.name = 'Name is required.';
+    const formErrors: FormErrors = {};
+    if (!formData.name.trim()) formErrors.name = "名字要填。";
     if (!formData.email.trim()) {
-      formErrors.email = 'Email is required.';
+      formErrors.email = "邮箱要填。";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      formErrors.email = 'Email is invalid.';
+      formErrors.email = "邮箱地址看起来不完整。";
     }
-    if (!formData.message.trim()) formErrors.message = 'Message is required.';
+    if (!formData.message.trim()) formErrors.message = "留言内容要填。";
     setErrors(formErrors);
     return Object.keys(formErrors).length === 0;
   };
 
-  // Handle form submission
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     if (!validate()) return;
     setIsSubmitting(true);
-    setSubmitMessage('');
+    setState("idle");
+    setSubmitMessage("");
 
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
+      const response = await fetch("/api/contact", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(formData),
       });
       const data: ApiResponse = await response.json();
 
       if (response.ok && data.success) {
-        setSubmitMessage('Message sent successfully! Thank you.');
-        setFormData({ name: '', email: '', message: '' });  // Reset form
+        setState("success");
+        setSubmitMessage("留言已经发出去了，谢谢。");
+        setFormData({ name: "", email: "", message: "" });
       } else {
-        setSubmitMessage(`Error: ${data.error || 'Failed to send message.'}`);
+        setState("error");
+        setSubmitMessage(data.error || "留言没有发出去，过一分钟再试。");
       }
     } catch (error) {
-      setSubmitMessage('An unexpected error occurred. Please try again.');
-      console.error('Submission error:', error);
+      setState("error");
+      setSubmitMessage("留言没有发出去，过一分钟再试。");
+      console.error("Submission error:", error);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // GSAP animation on mount
-  useEffect(() => {
-    const formFields = document.querySelectorAll('.form-field');
-    if (formFields.length > 0) {
-      gsap.from(formFields, {
-        opacity: 0,
-        y: 20,
-        duration: 0.5,
-        stagger: 0.2,
-        ease: 'power3.out',
-      });
-    }
-  }, []);
-
   return (
-    <form onSubmit={handleSubmit} class="space-y-4">
-      {submitMessage && (
-        <div class={`p-3 rounded motion-opacity-in motion-translate-y-in ${submitMessage.includes('Error') ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
-          {submitMessage}
-        </div>
-      )}
-
-      <div class="form-field">
-        <label htmlFor="name" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Name</label>
+    <form class="form" onSubmit={handleSubmit} novalidate>
+      <div class="form__field">
+        <label for="name">名字</label>
         <input
+          class="field"
           type="text"
           id="name"
           name="name"
+          autocomplete="name"
           value={formData.name}
           onInput={handleChange}
-          class="mt-1 block w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-slate-700 dark:text-white"
-          placeholder="Your name"
+          aria-invalid={errors.name ? "true" : undefined}
+          aria-describedby={errors.name ? "name-error" : undefined}
         />
-        {errors.name && <p class="mt-1 text-sm text-red-600">{errors.name}</p>}
+        <p class="form__help" id="name-error" data-state="error">
+          {errors.name}
+        </p>
       </div>
 
-      <div class="form-field">
-        <label htmlFor="email" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
+      <div class="form__field">
+        <label for="email">邮箱</label>
         <input
+          class="field"
           type="email"
           id="email"
           name="email"
+          autocomplete="email"
           value={formData.email}
           onInput={handleChange}
-          class="mt-1 block w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-slate-700 dark:text-white"
-          placeholder="Your email"
+          aria-invalid={errors.email ? "true" : undefined}
+          aria-describedby={errors.email ? "email-error" : undefined}
         />
-        {errors.email && <p class="mt-1 text-sm text-red-600">{errors.email}</p>}
+        <p class="form__help" id="email-error" data-state="error">
+          {errors.email}
+        </p>
       </div>
 
-      <div class="form-field">
-        <label htmlFor="message" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Message</label>
+      <div class="form__field">
+        <label for="message">留言</label>
         <textarea
+          class="field"
           id="message"
           name="message"
+          rows={6}
           value={formData.message}
           onInput={handleChange}
-          rows={4}
-          class="mt-1 block w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-slate-700 dark:text-white"
-          placeholder="Your message"
-        />
-        {errors.message && <p class="mt-1 text-sm text-red-600">{errors.message}</p>}
+          aria-invalid={errors.message ? "true" : undefined}
+          aria-describedby={errors.message ? "message-error" : undefined}
+        ></textarea>
+        <p class="form__help" id="message-error" data-state="error">
+          {errors.message}
+        </p>
       </div>
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        class="w-full bg-indigo-500 text-white py-2 px-4 rounded-md hover:bg-indigo-600 disabled:opacity-50 cursor-pointer"
-      >
-        {isSubmitting ? 'Sending...' : 'Send Message'}
+      <p class="form__help" data-state={state} aria-live="polite">
+        {submitMessage}
+      </p>
+
+      <button class="btn" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "发送中" : "发送留言"}
       </button>
     </form>
   );
-};
+}

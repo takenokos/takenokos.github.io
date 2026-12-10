@@ -84,7 +84,7 @@ export function DropdownTrigger({
 }: DropdownTriggerProps) {
   return (
     <button
-      class={"cursor-pointer " + className}
+      class={"cursor-pointer bg-transparent border-0 p-0 " + className}
       type="button"
       aria-haspopup="menu"
       aria-expanded={open}
@@ -123,7 +123,7 @@ export function DropdownMenu({ children, open, position }: DropdownMenuProps) {
   return (
     <ul
       role="menu"
-      class={`absolute ${positionClass} m-0 p-0 list-none ring ring-slate-950/20 dark:ring-slate-50/20 z-50 min-w-36 rounded-md bg-slate-50 dark:bg-slate-950 overflow-hidden motion-duration-150 ${open ? "motion-opacity-in motion-translate-x-in motion-translate-y-in" : "motion-opacity-out motion-translate-x-out motion-translate-y-out"}`}
+      class={`absolute ${positionClass} m-0 p-0 list-none border border-rule z-50 min-w-36 bg-paper overflow-hidden motion-duration-150 ${open ? "motion-opacity-in" : "motion-opacity-out"}`}
       onAnimationEnd={ulAnimationEnd}
     >
       {children}
@@ -142,7 +142,10 @@ export function DropdownMenuItem({
     <li
       role="menuitem"
       tabIndex={-1}
-      class={["cursor-pointer px-2 py-0.5", className].join(" ")}
+      class={[
+        "cursor-pointer px-4 py-2 text-sm hover:bg-paper-2",
+        className,
+      ].join(" ")}
       onClick={() => {
         if (onSelect) onSelect(value);
         setOpen && setOpen(false);

@@ -1,36 +1,34 @@
-import { useState, useEffect } from "preact/hooks";
 interface TagFilterProps {
   tags: string[];
-  onFilterChange: (selectedTags: string[]) => void;
+  selected: string[];
+  onChange: (selectedTags: string[]) => void;
 }
 
-export default function TagFilter({ tags, onFilterChange }: TagFilterProps) {
-  const [selectedTagsInternal, setSelectedTagsInternal] = useState<
-    string[]
-  >([]);
-
-  useEffect(() => {
-    onFilterChange(selectedTagsInternal);
-  }, [selectedTagsInternal]);
-
+export default function TagFilter({
+  tags,
+  selected,
+  onChange,
+}: TagFilterProps) {
   return (
-    <div class="flex flex-wrap gap-2">
-      {tags.map((tag: string) => (
-        <button
-          onClick={() => {
-            if (selectedTagsInternal.includes(tag)) {
-              setSelectedTagsInternal(
-                selectedTagsInternal.filter((t) => t !== tag),
+    <div class="tag-filter" role="group" aria-label="按标签筛选">
+      {tags.map((tag: string) => {
+        const on = selected.includes(tag);
+        return (
+          <button
+            key={tag}
+            type="button"
+            aria-pressed={on}
+            class={on ? "tag-chip is-on" : "tag-chip"}
+            onClick={() => {
+              onChange(
+                on ? selected.filter((t) => t !== tag) : [...selected, tag],
               );
-            } else {
-              setSelectedTagsInternal([...selectedTagsInternal, tag]);
-            }
-          }}
-          class={`cursor-pointer px-3 py-1 rounded text-sm hover:opacity-80 ${selectedTagsInternal.includes(tag) ? "bg-emerald-500 text-white" : "bg-slate-200 dark:bg-slate-700"}`}
-        >
-          {tag}
-        </button>
-      ))}
+            }}
+          >
+            {tag}
+          </button>
+        );
+      })}
     </div>
   );
 }

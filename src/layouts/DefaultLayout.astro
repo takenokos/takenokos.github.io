@@ -1,11 +1,11 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
-const { pageTitle, pageDescription } = Astro.props;
+const { pageTitle, pageDescription, lang } = Astro.props;
 ---
 
-<BaseLayout pageTitle={pageTitle} pageDescription={pageDescription}>
-  <main class="flex-1 lg:px-20 lg:py-10 md:px-10 md:py-5 px-5 py-2.5">
-    <div class="container mx-auto max-w-7xl">
+<BaseLayout pageTitle={pageTitle} pageDescription={pageDescription} lang={lang}>
+  <main id="main">
+    <div class="container">
       <slot />
     </div>
   </main>

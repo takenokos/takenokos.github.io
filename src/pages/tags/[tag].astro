@@ -1,33 +1,43 @@
 ---
 import { getCollection } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-export async function getStaticPaths() {
-  const allPosts = await getCollection("blog");
-  const uniqueTags = [
-    ...new Set(allPosts.map((post: any) => post.data.tags).flat()),
-  ];
-  return uniqueTags.map((tag) => {
-    const filteredPosts = (allPosts as any[]).filter((post: any) =>
-      post.data.tags?.includes(tag),
-    );
-    return {
-      params: { tag },
-      props: { posts: filteredPosts },
-    };
-  });
-}
+import DefaultLayout from "../../layouts/DefaultLayout.astro";
 
 const { tag } = Astro.params;
-const { posts } = Astro.props;
+const allPosts = await getCollection("blog");
+const posts = allPosts
+  .filter((post) => post.data.tags?.includes(tag!))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+if (posts.length === 0) {
+  return new Response(null, { status: 404 });
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const stamp = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 ---
 
-<BaseLayout pageTitle={tag}>
-  <p>Posts tagged with {tag}</p>
-  <ul>
+<DefaultLayout
+  pageTitle={`标签：${tag}`}
+  pageDescription={`takenokos 写下的文章里，带 ${tag} 标签的全部篇目。`}
+>
+  <header class="page-head">
+    <h1 class="page-head__title">{tag}</h1>
+    <p class="page-head__count mono">{posts.length} 篇</p>
+  </header>
+  <ul class="post-rows">
     {
-      posts.map((post: any) => (
-        <a href={`/posts/${post.id}`}>{post.data.title} </a>
+      posts.map((post) => (
+        <li class="post-row">
+          <a class="post-row__title" href={`/posts/${post.id}`}>
+            {post.data.title}
+          </a>
+          <time class="post-row__date" datetime={stamp(post.data.pubDate)}>
+            {stamp(post.data.pubDate)}
+          </time>
+        </li>
       ))
     }
   </ul>
-</BaseLayout>
+  <p class="page-foot"><a class="link" href="/blog">全部文章</a></p>
+</DefaultLayout>

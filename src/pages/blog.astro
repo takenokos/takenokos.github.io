@@ -5,11 +5,11 @@ import BlogContainer from "@components/preact/BlogContainer";
 
 const allPosts: CollectionEntry<"blog">[] = await getCollection("blog");
 
-const pageTitle: string = "My Blog";
-const pageDescription: string =
-  "Explore my journey learning Astro, with posts grouped by date and filtered by tags.";
+const pageTitle = "文章";
+const pageDescription =
+  "takenokos 写下的文章，按年份和月份排列，可以按标签筛选。";
 ---
 
-<DefaultLayout pageTitle={pageTitle} description={pageDescription}>
+<DefaultLayout pageTitle={pageTitle} pageDescription={pageDescription}>
   <BlogContainer allPosts={allPosts} client:load />
 </DefaultLayout>

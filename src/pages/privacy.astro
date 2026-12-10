@@ -1,182 +1,126 @@
 ---
 import IntroducLayout from "../layouts/IntroducLayout.astro";
+
+const updated = "2026-12-10";
 ---
 
 <IntroducLayout
-  pageTitle="Privacy Policy"
-  pageDescription="Our policy on handling user data and privacy."
+  pageTitle="隐私与条款"
+  pageDescription="takenokos 的随笔存档收集哪些信息、为什么收集、怎么删除，以及评论与转载的约定。"
 >
-  <h1
-    class="text-3xl font-bold text-slate-900 dark:text-slate-100 mb-6 text-center"
-  >
-    Privacy Policy
-  </h1>
+  <div class="prose">
+    <h1>隐私与条款</h1>
 
-  <p class="text-slate-700 dark:text-slate-300 mb-4">
-    Last updated: [Insert Date, e.g., January 1, 2024]
-  </p>
-  <section class="motion-opacity-in motion-translate-x-in">
-    <h2
-      class="text-2xl font-semibold text-slate-800 dark:text-slate-200 mt-8 mb-4"
-      id="introduction"
-    >
-      Introduction
-    </h2>
-    <p class="text-slate-700 dark:text-slate-300 mb-4">
-      We value your privacy and are committed to protecting your personal data.
-      This Privacy Policy explains how we collect, use, and safeguard your
-      information when you visit our e-commerce site.
+    <p>
+      这里是一个人的随笔存档，不是公司，也不卖东西。下面写着本站会收集什么、为什么收集、怎么删除，以及评论和转载的约定。
     </p>
-  </section>
-  <section class="motion-opacity-in motion-translate-x-in motion-delay-200">
-    <h2
-      class="text-2xl font-semibold text-slate-800 dark:text-slate-200 mt-8 mb-4"
-      id="data-collection"
-    >
-      Data We Collect
-    </h2>
-    <p class="text-slate-700 dark:text-slate-300 mb-4">
-      We may collect personal information such as your name, email address,
-      shipping details, and payment information when you register, place an
-      order, or interact with our site.
-    </p>
-  </section>
-  <section class="motion-opacity-in motion-translate-x-in motion-delay-400">
-    <h2
-      class="text-2xl font-semibold text-slate-800 dark:text-slate-200 mt-8 mb-4"
-      id="data-usage"
-    >
-      How We Use Your Data
-    </h2>
-    <p class="text-slate-700 dark:text-slate-300 mb-4">
-      Your data is used to process orders, improve our services, send updates,
-      and comply with legal obligations. We do not sell your data to third
-      parties without your consent.
-    </p>
-  </section>
-  <section class="motion-opacity-in motion-translate-x-in motion-delay-600">
-    <h2
-      class="text-2xl font-semibold text-slate-800 dark:text-slate-200 mt-8 mb-4"
-      id="data-sharing"
-    >
-      Data Sharing and Disclosure
-    </h2>
-    <p class="text-slate-700 dark:text-slate-300 mb-4">
-      We may share your data with trusted partners for shipping, payment
-      processing, or legal requirements. All sharing is done securely and in
-      compliance with applicable laws.
-    </p>
-  </section>
-  <section class="motion-opacity-in motion-translate-x-in motion-delay-800">
-    <h2
-      class="text-2xl font-semibold text-slate-800 dark:text-slate-200 mt-8 mb-4"
-      id="security"
-    >
-      Data Security
-    </h2>
-    <p class="text-slate-700 dark:text-slate-300 mb-4">
-      We implement robust security measures, including encryption and access
-      controls, to protect your data from unauthorized access or breaches.
-    </p>
-  </section>
-  <section class="motion-opacity-in motion-translate-x-in motion-delay-1000">
-    <h2
-      class="text-2xl font-semibold text-slate-800 dark:text-slate-200 mt-8 mb-4"
-      id="your-rights"
-    >
-      Your Rights and Choices
-    </h2>
-    <p class="text-slate-700 dark:text-slate-300 mb-4">
-      You have the right to access, update, or delete your personal data.
-      Contact us to exercise these rights.
-    </p>
-  </section>
-  <section class="motion-opacity-in motion-translate-x-in motion-delay-1200">
-    <h2
-      class="text-2xl font-semibold text-slate-800 dark:text-slate-200 mt-8 mb-4"
-      id="contact"
-    >
-      Contact Us
-    </h2>
-    <p class="text-slate-700 dark:text-slate-300 mb-4">
-      If you have any questions about this Privacy Policy, please email us at
-      support@yourecommerce.com or use our contact form.
-    </p>
-  </section>
 
-  <nav class="mt-10 motion-opacity-in motion-translate-y-in motion-delay-1400">
-    <ul class="flex flex-wrap gap-4">
-      <li>
-        <a
-          href="#introduction"
-          class="text-indigo-600 dark:text-indigo-400 hover:underline"
-          >Introduction</a
-        >
-      </li>
-      <li>
-        <a
-          href="#data-collection"
-          class="text-indigo-600 dark:text-indigo-400 hover:underline"
-          >Data Collection</a
-        >
-      </li>
-      <li>
-        <a
-          href="#data-usage"
-          class="text-indigo-600 dark:text-indigo-400 hover:underline"
-          >Data Usage</a
-        >
-      </li>
-      <li>
-        <a
-          href="#data-sharing"
-          class="text-indigo-600 dark:text-indigo-400 hover:underline"
-          >Data Sharing</a
-        >
-      </li>
-      <li>
-        <a
-          href="#security"
-          class="text-indigo-600 dark:text-indigo-400 hover:underline"
-          >Security</a
-        >
-      </li>
-      <li>
-        <a
-          href="#your-rights"
-          class="text-indigo-600 dark:text-indigo-400 hover:underline"
-          >Your Rights</a
-        >
-      </li>
-      <li>
-        <a
-          href="#contact"
-          class="text-indigo-600 dark:text-indigo-400 hover:underline"
-          >Contact</a
-        >
-      </li>
-    </ul>
-  </nav>
+    <nav class="page-nav" aria-label="本页目录">
+      <ul class="page-nav__list">
+        <li><a href="#collection">收集什么</a></li>
+        <li><a href="#purpose">为什么收集</a></li>
+        <li><a href="#storage">存在哪里</a></li>
+        <li><a href="#third-parties">第三方</a></li>
+        <li><a href="#your-choice">你的选择</a></li>
+        <li><a href="#comments">评论</a></li>
+        <li><a href="#copyright">版权</a></li>
+        <li><a href="#disclaimer">免责</a></li>
+      </ul>
+    </nav>
+
+    <p class="meta">
+      <time datetime={updated}>{updated}</time> 更新
+    </p>
+
+    <section>
+      <h2 id="collection">收集什么</h2>
+      <p>
+        只有四种情况会留下信息：登录、写评论、填联系表单、订阅更新。
+      </p>
+      <ul>
+        <li>
+          <strong>登录</strong>：用 GitHub 或 Google 登录时，你会带回昵称、邮箱和头像地址。本站不保存你的密码，也拿不到你在这两个平台上的其他数据。
+        </li>
+        <li>
+          <strong>评论</strong>：评论正文、发表时间，以及它属于哪个账号、哪篇文章。
+        </li>
+        <li>
+          <strong>联系表单</strong>：你填的姓名、邮箱和留言。
+        </li>
+        <li><strong>订阅</strong>：你填的邮箱地址。</li>
+      </ul>
+      <p>
+        此外，服务器会按常规记录访问日志，其中包含 IP 地址和浏览器标识，用于排查故障和拦截滥用。本站没有统计脚本、没有广告、没有指纹追踪。
+      </p>
+    </section>
+
+    <section>
+      <h2 id="purpose">为什么收集</h2>
+      <p>
+        登录信息只用来确认评论是谁写的；邮箱只用来回复你，或在你订阅后通知新文章；留言只用来读和回。除此之外不做别的用途，也不用于画像或推荐。
+      </p>
+    </section>
+
+    <section>
+      <h2 id="storage">存在哪里</h2>
+      <p>
+        以上信息存在本站自有的 PostgreSQL 数据库里，服务器与部署由 Netlify 提供。除法律要求外，不会主动转移给其他人。
+      </p>
+      <p>
+        评论和留言在文章或对话仍然有效期间保留；订阅记录保留到你退订或要求删除；访问日志按托管方的默认周期滚动清除。站点关闭时，这些数据一并删除。
+      </p>
+    </section>
+
+    <section>
+      <h2 id="third-parties">第三方</h2>
+      <p>
+        只有两处会把数据交给第三方：GitHub 和 Google 的登录（由你主动点击，遵循它们各自的隐私政策），以及 Netlify 的托管与日志。本站不接入第三方统计、广告或社交插件，字体随页面一起加载，不会向字体服务发起请求。
+      </p>
+    </section>
+
+    <section>
+      <h2 id="your-choice">你的选择</h2>
+      <p>
+        你可以要求查看、更正或删除自己的账号、评论、留言和订阅记录。通过<a href="/contact">联系页</a>告诉我，或直接在评论里说明，我会在合理时间内处理。订阅邮件里也会带退订方式。
+      </p>
+      <p>
+        本站只使用两种本地存储：登录状态的会话 cookie，以及你手动切换深浅色时的主题偏好。没有广告或分析 cookie。
+      </p>
+    </section>
+
+    <section>
+      <h2 id="comments">评论</h2>
+      <p>
+        评论需要登录，这样每个名字背后是一个真实的账号。以下内容会被删除，不做预告：
+      </p>
+      <ul>
+        <li>广告、引流和与文章无关的批量链接；</li>
+        <li>人身攻击、歧视、骚扰；</li>
+        <li>违法内容，或泄露他人隐私的内容。</li>
+      </ul>
+      <p>
+        评论只代表评论者本人，不代表本站立场。可以不同意一个观点，但请对着观点，不要对着人。
+      </p>
+    </section>
+
+    <section>
+      <h2 id="copyright">版权</h2>
+      <p>
+        这里的文章、照片和页面设计归 takenokos 所有，除非文中另注来源。欢迎引用和链接，但转载全文、整段翻译或用于商业用途前，请先<a href="/contact">问我</a>。注明出处并链接原文的短引用不需要许可。
+      </p>
+      <p>
+        你写的评论仍归你所有；发表在这里，意味着允许本站展示它，以及在你要求删除前保留它。
+      </p>
+    </section>
+
+    <section>
+      <h2 id="disclaimer">免责</h2>
+      <p>
+        文章按现状提供，是我在某个时间点的理解，可能过时或有错，不构成专业建议。代码示例请自行验证后再用于生产环境。因使用本站内容产生的后果，由使用者承担。
+      </p>
+      <p>
+        外部链接指向的内容由对方负责，本站无法保证其准确或安全。规则如有调整会更新本页日期；继续使用即视为接受更新后的版本。
+      </p>
+    </section>
+  </div>
 </IntroducLayout>
-<script>
-  const { gsap } = await import("gsap");
-  const { ScrollToPlugin } = await import("gsap/ScrollToPlugin");
-
-  gsap.registerPlugin(ScrollToPlugin);
-
-  const links = document.querySelectorAll('nav a[href^="#"]'); // 选择所有以#开头的链接
-  links.forEach((link) => {
-    link.addEventListener("click", (e: Event) => {
-      e.preventDefault(); // 阻止默认跳转
-      const target = e.currentTarget as Element;
-      const targetId = target.getAttribute("href");
-      if (targetId) {
-        gsap.to(window, {
-          duration: 0.8,
-          scrollTo: { y: targetId, offsetY: 150 },
-          ease: "power3.out",
-        });
-      }
-    });
-  });
-</script>

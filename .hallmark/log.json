@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "date": "2026-12-10",
+  "shape": "Index-First",
+  "theme": "Specimen",
+  "axes": "light/sans-display/cool",
+  "hero": "Index",
+  "nav": "edge-aligned",
+  "footer": "colophon",
+  "imagery": "duotone photographs, the owner's own two (about)",
+  "photos": [
+   "takenokos",
+   "kora"
+  ],
+  "sections": [
+   "the index, set as a file tree",
+   "the latest essay",
+   "read by tag",
+   "takenokos 与 Kora",
+   "footer colophon"
+  ],
+  "signature": "the essay index set as a file tree: years and months as directories, titles as links, dates right-aligned in tabular mono, and one baseline rule under the wordmark",
+  "entry": "A personal essay archive for a writer, Chinese first: the index is the page, set like a directory listing, photographs printed in ink duotone, comments kept.",
+  "fingerprint": "left-flush display head over a full-width rows index; single column at reading measure; hairline rules between rows; links are the buttons, one solid primary in the hero; duotone plates, square and inline; no reveal",
+  "waived": "85, 44c, 79, 49b, 77, 78",
+  "prompt": "Redesign an unfinished personal blog into an essay archive and a personal brand site, Chinese first, in the spirit of ghostty.org and superlogical.com, keeping comments"
+ }
+]

@@ -1,5 +1,4 @@
 import { useState, useEffect } from "preact/hooks";
-import { gsap } from "gsap";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import MdEditor from "./ui/MdEditor";
@@ -17,16 +16,21 @@ export default function CommentSection({
   const [newComment, setNewComment] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     async function loadComments() {
       try {
         const response = await fetch(`/api/comments/${postId}`);
         const data = await response.json();
-        setComments(data);
+        if (!response.ok || !Array.isArray(data)) {
+          setError("评论没有载入成功，刷新页面试一次。");
+        } else {
+          setComments(data);
+        }
         setIsLoading(false);
       } catch (err) {
-        setError("Failed to load comments");
+        setError("评论没有载入成功，刷新页面试一次。");
         setIsLoading(false);
       }
     }
@@ -36,9 +40,12 @@ export default function CommentSection({
   const handleSubmit = async (event: Event) => {
     event.preventDefault();
     if (!isLogin) {
-      alert("Please log in to comment");
+      setError("登录之后才能评论。");
       return;
     }
+
+    setSubmitting(true);
+    setError("");
 
     try {
       const response = await fetch(`/api/comments/${postId}`, {
@@ -50,81 +57,93 @@ export default function CommentSection({
         const newCommentData = await response.json();
         setComments([...comments, ...newCommentData]);
         setNewComment("");
-        gsap.from(".comment-item", {
-          opacity: 0,
-          y: 20,
-          duration: 0.5,
-          stagger: 0.1,
-        });
       } else {
-        setError(response.statusText);
+        setError("评论没有发出去，过一分钟再试。");
       }
     } catch (err) {
-      setError("Failed to submit comment");
+      setError("评论没有发出去，过一分钟再试。");
       console.log(err);
+    } finally {
+      setSubmitting(false);
     }
   };
+
   const parseMd = (markdown: string) => {
     const rawHtml = marked.parse(markdown); // Parse Markdown to HTML
     return DOMPurify.sanitize(rawHtml as string); // Sanitize the HTML to prevent XSS
   };
 
   return (
-    <div class="mt-8 p-4 bg-slate-100 dark:bg-slate-800 rounded-lg shadow-md">
-      <h2 class="text-2xl font-bold mb-4 ">Comments</h2>
+    <section class="comments" aria-labelledby="comments-title">
+      <h2 id="comments-title" class="comments__title">
+        评论
+      </h2>
+
       {isLoading ? (
-        <p>Loading comments...</p>
-      ) : error ? (
-        <p class="text-red-500">{error}</p>
+        <p class="comments__state">正在载入评论…</p>
+      ) : error && comments.length === 0 ? (
+        <p class="comments__state" role="status">
+          {error}
+        </p>
       ) : (
-        <div>
-          <ul class="space-y-4">
-            {comments.map((comment: any) => (
-              <li
-                key={comment.id}
-                class="comment-item p-2 bg-white dark:bg-slate-700 rounded flex gap-2"
-              >
-                <img
-                  src={comment.avatar}
-                  class="w-12 h-12 rounded-full shadow shadow-indigo-500"
-                />
-                <div class="flex-1">
-                  <p class="font-medium flex justify-between">
-                    <span>
-                      <strong>{comment.username}</strong>{" "}
-                      <small>
-                        <em>said:</em>
-                      </small>
-                    </span>
-                    <small class="text-slate-500">
-                      {new Date(comment.createdAt).toLocaleString()}
-                    </small>
-                  </p>
-                  <div
-                    class="dark:prose-invert prose prose-sm prose-slate max-w-none"
-                    dangerouslySetInnerHTML={{
-                      __html: parseMd(comment.commentText),
-                    }}
-                  ></div>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <form onSubmit={handleSubmit} class="mt-6">
-            <MdEditor
-              value={newComment}
-              setValue={setNewComment}
-              placeholder="Add your comment..."
-            />
-            <button
-              type="submit"
-              class="cursor-pointer px-3 py-1 bg-indigo-500 text-slate-50 text-base rounded hover:bg-indigo-600"
-            >
-              Submit
-            </button>
-          </form>
-        </div>
+        <>
+          {comments.length === 0 ? (
+            <p class="comments__state">还没有评论，第一条留给你。</p>
+          ) : (
+            <ul class="comment-list">
+              {comments.map((comment: any) => (
+                <li key={comment.id} class="comment-item">
+                  <img
+                    class="comment-item__avatar"
+                    src={comment.avatar}
+                    width="40"
+                    height="40"
+                    alt=""
+                  />
+                  <div class="comment-item__body">
+                    <p class="comment-item__meta">
+                      <strong>{comment.username}</strong>
+                      <time datetime={comment.createdAt}>
+                        {new Date(comment.createdAt).toLocaleString()}
+                      </time>
+                    </p>
+                    <div
+                      class="prose prose--comment"
+                      dangerouslySetInnerHTML={{
+                        __html: parseMd(comment.commentText),
+                      }}
+                    ></div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {isLogin ? (
+            <form class="comment-form" onSubmit={handleSubmit}>
+              <MdEditor
+                value={newComment}
+                setValue={setNewComment}
+                placeholder="写下你的评论，支持 Markdown。"
+              />
+              {error && (
+                <p class="form__help" data-state="error" aria-live="polite">
+                  {error}
+                </p>
+              )}
+              <button class="btn" type="submit" disabled={submitting}>
+                {submitting ? "发送中" : "发表评论"}
+              </button>
+            </form>
+          ) : (
+            <p class="comment-form__gate">
+              <a class="btn" href="/login">
+                登录后评论
+              </a>
+            </p>
+          )}
+        </>
       )}
-    </div>
+    </section>
   );
 }

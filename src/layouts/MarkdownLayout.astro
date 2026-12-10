@@ -7,34 +7,43 @@ const { frontmatter } = Astro.props;
 const postId = Astro.params.slug!;
 const session = await getSession(Astro.request);
 const isLogin = !!session?.user?.id;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const date = frontmatter.pubDate;
+const stamp = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 ---
 
 <BaseLayout
   pageTitle={frontmatter.title}
   pageDescription={frontmatter.description}
+  lang={frontmatter.lang}
 >
-  <main class="flex-1 mx-auto max-w-3xl">
-    <div class="text-slate-950 dark:text-slate-50">
-      <p class="motion-opacity-in motion-translate-y-in-100">
-        Published on: {frontmatter.pubDate.toLocaleDateString()}
-      </p>
-      <p class="motion-opacity-in motion-translate-y-in-100">
-        <em>{frontmatter.description}</em>
-      </p>
-      <p class="motion-opacity-in motion-translate-y-in-100">
-        Written by {frontmatter.author}
-      </p>
-      <!-- <img -->
-      <!-- src={frontmatter.image.url} -->
-      <!-- width="100%" -->
-      <!-- alt={frontmatter.image.alt} -->
-      <!-- loading="lazy" -->
-      <!-- /> -->
-      <TagList tags={frontmatter.tags} />
+  <main id="main">
+    <div class="container">
+      <article class="post">
+        <header class="post__head">
+          <p class="post__meta">
+            <time datetime={stamp}>{stamp}</time>
+            <span>{frontmatter.author}</span>
+          </p>
+          <h1 class="post__title">{frontmatter.title}</h1>
+          <p class="lead post__lede">{frontmatter.description}</p>
+          <TagList tags={frontmatter.tags} />
+        </header>
+
+        <div class="prose post__body">
+          <slot />
+        </div>
+
+        <CommentSection postId={postId} isLogin={isLogin} client:load />
+      </article>
     </div>
-    <article class="dark:prose-invert prose lg:prose-lg prose-slate max-w-none">
-      <slot />
-    </article>
-    <CommentSection postId={postId} isLogin={isLogin} client:load />
   </main>
 </BaseLayout>
+
+<style>
+  .post__title {
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+</style>

@@ -1,9 +1,20 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LoginCard from "../components/preact/LoginCard.tsx";
-const pageTitle = "Login";
 ---
 
-<BaseLayout pageTitle={pageTitle}>
-  <LoginCard client:load />
+<BaseLayout
+  pageTitle="登录"
+  pageDescription="用 GitHub 或 Google 账号登录，登录后可以发表评论。"
+>
+  <main id="main">
+    <div class="container">
+      <div class="page page--narrow">
+        <header class="page-head page-head--tight">
+          <h1 class="page-head__title">登录</h1>
+        </header>
+        <LoginCard client:load />
+      </div>
+    </div>
+  </main>
 </BaseLayout>

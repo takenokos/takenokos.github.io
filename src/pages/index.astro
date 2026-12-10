@@ -1,14 +1,112 @@
 ---
+import { getCollection } from "astro:content";
 import HomeLayout from "../layouts/HomeLayout.astro";
 import Hero from "../components/Hero.astro";
-// import Greeting from "../components/preact/Greeting.jsx";
-const pageTitle = "Home Page";
+import takenokos from "../images/team/takenokos.jpg";
+import kora from "../images/team/kora.jpg";
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const latest = posts[0];
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+);
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const stamp = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 ---
 
-<HomeLayout pageTitle={pageTitle}>
-  <Hero slot="hero" />
-  <!-- <Greeting -->
-  <!-- client:load -->
-  <!-- messages={["Hi", "Hello", "Hey", "Howdy", "Hey there"]} -->
-  <!-- /> -->
+<HomeLayout
+  pageTitle="takenokos"
+  pageDescription="takenokos 的随笔存档。中文为主，偶尔写英文和日文。"
+>
+  <Hero slot="hero" posts={posts} latestId={latest?.id} />
+
+  {
+    latest && (
+      <section class="section">
+        <div class="container">
+          <p class="latest__meta">
+            <time datetime={stamp(latest.data.pubDate)}>
+              {stamp(latest.data.pubDate)}
+            </time>
+            {latest.data.tags.map((tag) => (
+              <a href={`/tags/${tag}`}>{tag}</a>
+            ))}
+          </p>
+          <h2 class="latest__title">
+            <a href={`/posts/${latest.id}`}>{latest.data.title}</a>
+          </h2>
+          <p class="lead latest__lede">{latest.data.description}</p>
+          <p class="latest__action">
+            <a class="link" href={`/posts/${latest.id}`}>
+              读全文
+            </a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section band">
+    <div class="container">
+      <h2>按标签读</h2>
+      <ul class="tag-rows">
+        {
+          tags.map(([tag, count]) => (
+            <li>
+              <a href={`/tags/${tag}`}>{tag}</a>
+              <span class="num">{count} 篇</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-band">
+      <div class="about-band__text">
+        <h2>takenokos 与 Kora</h2>
+        <p class="about-band__action">
+          <a class="link" href="/about">读关于页</a>
+        </p>
+      </div>
+      <div class="about-band__photo">
+        <figure
+          class="photo"
+          data-slot="about-takenokos"
+          data-alt="takenokos 的照片"
+        >
+          <img
+            src={takenokos.src}
+            width={takenokos.width}
+            height={takenokos.height}
+            alt="takenokos"
+          />
+        </figure>
+        <p class="caption">takenokos</p>
+      </div>
+      <div class="about-band__photo">
+        <figure class="photo" data-slot="about-kora" data-alt="Kora 的照片">
+          <img
+            src={kora.src}
+            width={kora.width}
+            height={kora.height}
+            alt="Kora"
+          />
+        </figure>
+        <p class="caption">Kora</p>
+      </div>
+    </div>
+  </section>
 </HomeLayout>

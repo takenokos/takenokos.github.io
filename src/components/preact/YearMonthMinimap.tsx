@@ -1,14 +1,19 @@
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import type { GroupedPosts } from "./BlogContainer.tsx";
+import { monthNameOfKey } from "@/utils/monthName";
 
 interface YearMonthMinimapProps {
   groupedPosts: GroupedPosts;
+  locale?: string;
 }
 
 gsap.registerPlugin(ScrollToPlugin);
 
-export default function YearMonthMinimap({ groupedPosts }: YearMonthMinimapProps) {
+export default function YearMonthMinimap({
+  groupedPosts,
+  locale,
+}: YearMonthMinimapProps) {
   const handleJump = (sectionId: string) => {
     gsap.to(window, {
       duration: 0.5,
@@ -16,23 +21,21 @@ export default function YearMonthMinimap({ groupedPosts }: YearMonthMinimapProps
       ease: "power2.out",
     });
   };
+
   return (
-    <ul class="space-y-2">
+    <ul class="minimap">
       {Object.keys(groupedPosts)
         .sort((a: string, b: string) => Number(b) - Number(a))
         .map((year: string) => (
-          <li key={year}>
-            <h4 class="font-medium">{year}</h4>
-            <ul class="ml-4 space-y-1">
+          <li key={year} class="minimap__year">
+            <p class="minimap__year-title">{year}</p>
+            <ul class="minimap__months">
               {Object.keys(groupedPosts[year])
                 .sort()
                 .map((key: string) => (
                   <li key={key}>
-                    <button
-                      onClick={() => handleJump(key)}
-                      class="text-indigo-500 hover:underline cursor-pointer"
-                    >
-                      {key.split("-")[2]} {year}
+                    <button type="button" onClick={() => handleJump(key)}>
+                      {monthNameOfKey(key, locale)} {year}
                     </button>
                   </li>
                 ))}
