@@ -9,3 +9,10 @@ ignoredBuiltDependencies:
 onlyBuiltDependencies:
   - '@parcel/watcher'
   - sharp
+
+# milkdown-plugin-placeholder pins its own @milkdown/* copies; two ctx instances break the editor timer
+overrides:
+  '@milkdown/core': 7.24.0
+  '@milkdown/ctx': 7.24.0
+  '@milkdown/prose': 7.24.0
+  '@milkdown/transformer': 7.24.0
